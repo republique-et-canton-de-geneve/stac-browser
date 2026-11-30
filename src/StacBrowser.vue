@@ -58,7 +58,7 @@
           <div class="title">
             <AuthImage v-if="icon && !isRoot" :src="icon.getAbsoluteUrl()" :alt="icon.title" :title="icon.title" class="icon" />
             <h1 :title="title">
-              <small v-if="stacIdVisible" class="d-block stac-id fs-6" v-html="stacId" />
+              <small v-if="stacIdVisible" class="d-block stac-id fs-6">{{ stacId }}</small>
               {{ title }}
             </h1>
           </div>
@@ -184,7 +184,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(['allowSelectCatalog', 'browserReady', 'data', 'dataLanguage', 'downloads', 'globalError', 'loading', 'stateQueryParameters', 'url', 'showStacIdsForItems', 'showStacIdsForCollections']),
+    ...mapState(['allowSelectCatalog', 'browserReady', 'data', 'dataLanguage', 'downloads', 'globalError', 'loading', 'stateQueryParameters', 'url']),
     ...mapState({
       allowExternalAccessFromVueX: 'allowExternalAccess',
       showFavoritesFromVueX: 'showFavorites',
@@ -303,7 +303,14 @@ export default defineComponent({
       return Utils.getIcon(this.data);
     },
     stacIdVisible() {
-      return this.$route.name === 'browse' && ((this.showStacIdsForCollections && this.data?.isCollection) || (this.showStacIdsForItems && this.data?.isItem));
+      return this.$route.name === 'browse'
+        && (
+          (this.showStacIdsForCatalogs && this.data?.isCatalog)
+          || (this.showStacIdsForCollections && this.data?.isCollection)
+          || (this.showStacIdsForItems && this.data?.isItem)
+        )
+        // eslint-disable-next-line eqeqeq
+        && this.data?.title != undefined;
     },
     stacId() {
       return this.data?.id;
